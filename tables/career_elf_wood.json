@@ -1,0 +1,27 @@
+{
+  "dieSize": 100,
+  "rows": [
+    { "max": 1,   "result": { "careerClass": "Academics", "career": "Scholar" } },
+    { "max": 5,   "result": { "careerClass": "Academics", "career": "Wizard" } },
+    { "max": 10,  "result": { "careerClass": "Burghers", "career": "Artisan" } },
+    { "max": 14,  "result": { "careerClass": "Courtiers", "career": "Adviser" } },
+    { "max": 18,  "result": { "careerClass": "Courtiers", "career": "Artist" } },
+    { "max": 25,  "result": { "careerClass": "Courtiers", "career": "Envoy" } },
+    { "max": 31,  "result": { "careerClass": "Courtiers", "career": "Noble" } },
+    { "max": 35,  "result": { "careerClass": "Courtiers", "career": "Spy" } },
+    { "max": 42,  "result": { "careerClass": "Peasants", "career": "Herbalist" } },
+    { "max": 52,  "result": { "careerClass": "Peasants", "career": "Hunter" } },
+    { "max": 57,  "result": { "careerClass": "Peasants", "career": "Mystic" } },
+    { "max": 68,  "result": { "careerClass": "Peasants", "career": "Scout" } },
+    { "max": 70,  "result": { "careerClass": "Rangers", "career": "Bounty Hunter" } },
+    { "max": 75,  "result": { "careerClass": "Rangers", "career": "Entertainer" } },
+    { "max": 78,  "result": { "careerClass": "Rangers", "career": "Messenger" } },
+    { "max": 79,  "result": { "careerClass": "Riverfolk", "career": "Wrecker" } },
+    { "max": 85,  "result": { "careerClass": "Rogues", "career": "Outlaw" } },
+    { "max": 90,  "result": { "careerClass": "Warriors", "career": "Cavalryman" } },
+    { "max": 92,  "result": { "careerClass": "Warriors", "career": "Guard" } },
+    { "max": 94,  "result": { "careerClass": "Warriors", "career": "Knight" } },
+    { "max": 96,  "result": { "careerClass": "Warriors", "career": "Pit Fighter" } },
+    { "max": 100, "result": { "careerClass": "Warriors", "career": "Soldier" } }
+  ]
+}

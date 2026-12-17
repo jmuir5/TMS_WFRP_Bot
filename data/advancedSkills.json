@@ -1,0 +1,21 @@
+[
+  { "name": "Animal Care",      "characteristic": "Int", "type": "advanced", "grouped": false },
+  { "name": "Animal Training",  "characteristic": "Int", "type": "advanced", "grouped": true },
+  { "name": "Channelling",      "characteristic": "WP",  "type": "advanced", "grouped": true },
+  { "name": "Evaluate",         "characteristic": "Int", "type": "advanced", "grouped": false },
+  { "name": "Heal",             "characteristic": "Int", "type": "advanced", "grouped": false },
+  { "name": "Language",         "characteristic": "Int", "type": "advanced", "grouped": true },
+  { "name": "Lore",             "characteristic": "Int", "type": "advanced", "grouped": true },
+  { "name": "Perform",          "characteristic": "Agi", "type": "advanced", "grouped": true },
+  { "name": "Pick Lock",        "characteristic": "Dex", "type": "advanced", "grouped": false },
+  { "name": "Play",             "characteristic": "Dex", "type": "advanced", "grouped": true },
+  { "name": "Pray",             "characteristic": "Fel", "type": "advanced", "grouped": false },
+  { "name": "Research",         "characteristic": "Int", "type": "advanced", "grouped": false },
+  { "name": "Sail",             "characteristic": "Agi", "type": "advanced", "grouped": false },
+  { "name": "Secret Signs",     "characteristic": "Int", "type": "advanced", "grouped": true },
+  { "name": "Set Trap",         "characteristic": "Dex", "type": "advanced", "grouped": false },
+  { "name": "Sleight of Hand",  "characteristic": "Dex", "type": "advanced", "grouped": false },
+  { "name": "Swim",             "characteristic": "S",   "type": "advanced", "grouped": false },
+  { "name": "Track",            "characteristic": "I",   "type": "advanced", "grouped": false },
+  { "name": "Trade",            "characteristic": "Dex", "type": "advanced", "grouped": true }
+]

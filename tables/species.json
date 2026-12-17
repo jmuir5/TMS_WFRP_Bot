@@ -1,0 +1,10 @@
+{
+  "dieSize": 100,
+  "rows": [
+    { "max": 90,  "result": { "species": "Human",    "page": 26, "base_stats": { "WS": 20, "BS": 20, "S": 20, "T": 20, "I": 20, "Agi": 20, "Dex": 20, "Int": 20, "WP": 20,  "Fel": 20 } } },
+    { "max": 94,  "result": { "species": "Halfling", "page": 28, "base_stats": { "WS": 10, "BS": 30, "S": 10, "T": 10, "I": 40, "Agi": 20, "Dex": 30, "Int": 20, "WP": 30, "Fel": 30 } } },
+    { "max": 98,  "result": { "species": "Dwarf",    "page": 30, "base_stats": { "WS": 30, "BS": 20, "S": 20, "T": 30, "I": 10, "Agi": 10, "Dex": 30, "Int": 10, "WP": 30, "Fel": 20 } } },
+    { "max": 99,  "result": { "species": "High Elf", "page": 32, "base_stats": { "WS": 30, "BS": 30, "S": 20, "T": 20, "I": 40, "Agi": 30, "Dex": 30, "Int": 30, "WP": 30, "Fel": 20 } } },
+    { "max": 100, "result": { "species": "Wood Elf", "page": 34, "base_stats": { "WS": 30, "BS": 30, "S": 20, "T": 20, "I": 40, "Agi": 30, "Dex": 30, "Int": 30, "WP": 30, "Fel": 20 } } }
+  ]
+}

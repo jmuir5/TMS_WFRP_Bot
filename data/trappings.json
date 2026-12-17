@@ -1,0 +1,85 @@
+{
+  "everyone": [
+    { "name": "Clothing" },
+    { "name": "Dagger" },
+    { "name": "Pouch" }
+  ],
+  "classes": [
+    {
+      "class": "Academics",
+      "trappings": [
+        {
+          "name": "Sling Bag",
+          "contains": [
+            { "name": "Writing Kit" },
+            { "name": "Sheet of Parchment", "quantity": "1d10" }
+          ]
+        }
+      ]
+    },
+    {
+      "class": "Burghers",
+      "trappings": [
+        { "name": "Cloak" },
+        { "name": "Hat" },
+        { "name": "Sling Bag", "contains": [{ "name": "Lunch" }] }
+      ]
+    },
+    {
+      "class": "Courtiers",
+      "trappings": [
+        { "name": "Fine Clothing" },
+        { "name": "Tweezers" },
+        { "name": "Ear Pick" },
+        { "name": "Comb" }
+      ]
+    },
+    {
+      "class": "Peasants",
+      "trappings": [
+        { "name": "Cloak" },
+        { "name": "Sling Bag", "contains": [{ "name": "Rations (1 day)" }] }
+      ]
+    },
+    {
+      "class": "Rangers",
+      "trappings": [
+        { "name": "Cloak" },
+        {
+          "name": "Backpack",
+          "contains": [
+            { "name": "Tinderbox" },
+            { "name": "Blanket" },
+            { "name": "Rations (1 day)" }
+          ]
+        }
+      ]
+    },
+    {
+      "class": "Riverfolk",
+      "trappings": [
+        { "name": "Cloak" },
+        { "name": "Sling Bag", "contains": [{ "name": "Flask of Spirits" }] }
+      ]
+    },
+    {
+      "class": "Rogues",
+      "trappings": [
+        {
+          "name": "Sling Bag",
+          "contains": [
+            { "name": "Candle", "quantity": "2" },
+            { "name": "Match", "quantity": "1d10" },
+            { "name": "Hood or Mask" }
+          ]
+        }
+      ]
+    },
+    {
+      "class": "Warriors",
+      "trappings": [
+        { "name": "Hand Weapon" }
+      ]
+    }
+  ]
+}
