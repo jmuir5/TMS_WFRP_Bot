@@ -55,7 +55,7 @@ function createHuman() {
   const eyeColor = eyeColors[Math.floor(Math.random() * eyeColors.length)];
   const hairColor = hairColors[Math.floor(Math.random() * hairColors.length)];
   
-  const baseStats = speciesEntry.base_stats;
+  const baseStats = { ...speciesEntry.base_stats };
   const baseStatsRolls = {};
   for (const stat in baseStats) {
     const statRoll = rollDice(2, 10);
@@ -132,7 +132,7 @@ function createHalfling(){
   const eyeColor = eyeColors[Math.floor(Math.random() * eyeColors.length)];
   const hairColor = hairColors[Math.floor(Math.random() * hairColors.length)];
   
-  const baseStats = speciesEntry.base_stats;
+  const baseStats = { ...speciesEntry.base_stats };
   const baseStatsRolls = {};
   for (const stat in baseStats) {
     const statRoll = rollDice(2, 10);
@@ -212,7 +212,7 @@ function createDwarf(){
   const eyeColor = eyeColors[Math.floor(Math.random() * eyeColors.length)];
   const hairColor = hairColors[Math.floor(Math.random() * hairColors.length)];
   
-  const baseStats = speciesEntry.base_stats;
+  const baseStats = { ...speciesEntry.base_stats };
   const baseStatsRolls = {};
   for (const stat in baseStats) {
     const statRoll = rollDice(2, 10);
@@ -294,7 +294,7 @@ function createHighElf(){
   const eyeColor = eyeColors[Math.floor(Math.random() * eyeColors.length)];
   const hairColor = hairColors[Math.floor(Math.random() * hairColors.length)];
   
-  const baseStats = speciesEntry.base_stats;
+  const baseStats = { ...speciesEntry.base_stats };
   const baseStatsRolls = {};
   for (const stat in baseStats) {
     const statRoll = rollDice(2, 10);
@@ -374,7 +374,7 @@ function createWoodElf(){
   const eyeColor = eyeColors[Math.floor(Math.random() * eyeColors.length)];
   const hairColor = hairColors[Math.floor(Math.random() * hairColors.length)];
   
-  const baseStats = speciesEntry.base_stats;
+  const baseStats = { ...speciesEntry.base_stats };
   const baseStatsRolls = {};
   for (const stat in baseStats) {
     const statRoll = rollDice(2, 10);

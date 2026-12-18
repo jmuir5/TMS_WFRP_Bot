@@ -21,6 +21,7 @@ import {
 } from 'discord.js';
 //import fs from 'node:fs';
 import { createCharacter } from './functions/createCharacter.js';
+import { characteristicsTable, skillsTable } from './functions/textFormatting.js';
 
 const CONFIG_PATH = './groups.json';
 const CLIP_PATH = path.join(import.meta.dirname, 'audio', 'TMS_theme.mp3');
@@ -97,6 +98,9 @@ client.on('interactionCreate', async interaction => {
     if (interaction.commandName === 'createcharacter') {
       const race = interaction.options.getString('race') ?? 'random';
       const character = createCharacter(race);
+
+      const keys = Object.keys(character.baseStats);
+      const statsTable = characteristicsTable(character);
       const embed = new EmbedBuilder()
         .setTitle(`${character.name} (${character.species})`)
         .addFields(
@@ -105,8 +109,8 @@ client.on('interactionCreate', async interaction => {
           { name: 'Height', value: `${character.height} (rolled ${character.heightRolls.join(', ')})` },
           { name: 'Eye Color', value: character.eyeColor },
           { name: 'Hair Color', value: character.hairColor },
-          { name: 'Stats', value: Object.entries(character.baseStats).map(([stat, value]) => `${stat}: ${value}`).join('\n') },
-          { name: 'Skills', value: character.skills.map(skill => `${skill.name} (${skill.characteristic}): ${skill.value}`).join('\n') },
+          { name: 'Stats', value: statsTable },
+          { name: 'Skills', value: skillsTable(character.skills, 2) },
           { name: 'Talents', value: character.talents.join(', ') },
           { name: 'Trappings', value: character.trappings.join(', ') },
           { name: 'Fate', value: `${character.fate}` },

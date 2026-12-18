@@ -31,7 +31,11 @@ export function lookup(name, roll) {
 }
 
 export function rollOn(name) {
-  const { dieSize } = tables.get(name);
+  const table = tables.get(name);
+  if (!table) {
+    throw new Error(`Unknown table: "${name}". Loaded: ${[...tables.keys()].join(', ')}`);
+  }
+  const { dieSize } = table;
   const roll = Math.floor(Math.random() * dieSize) + 1;
   return { roll, result: lookup(name, roll) };
 }
