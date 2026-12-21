@@ -52,3 +52,23 @@ export function rollUniqueTalents(count, exclude = []) {
   }
   return result;
 }
+
+export function listResults(name) {
+  const table = tables.get(name);
+  if (!table) throw new Error(`Unknown table: ${name}`);
+  return table.rows.map(r => r.result);   // [{ class, career }, ...]
+}
+
+const careerClassByName = new Map();
+for (const [name, table] of tables) {
+  if (!name.startsWith('career_')) continue;
+  for (const { result } of table.rows) {
+    careerClassByName.set(result.career.toLowerCase(), result.class);
+  }
+}
+
+export function getCareerClass(careerName) {
+  const careerClass = careerClassByName.get(careerName.toLowerCase());
+  if (!careerClass) throw new Error(`Unknown career: ${careerName}`);
+  return careerClass;
+}

@@ -22,6 +22,7 @@ import {
 //import fs from 'node:fs';
 import { createCharacter } from './functions/createCharacter.js';
 import { characteristicsTable, skillsTable } from './functions/textFormatting.js';
+import { getCareerClass } from './functions/tables.js';
 
 const CONFIG_PATH = './groups.json';
 const CLIP_PATH = path.join(import.meta.dirname, 'audio', 'TMS_theme.mp3');
@@ -42,6 +43,13 @@ const commands = [
       { name: 'High Elf', value: 'high_elf' },
       { name: 'Wood Elf', value: 'wood_elf' },
       { name: 'Random', value: 'random' }
+    )
+  )
+  .addStringOption(option =>
+    option.setName('method').setDescription('How do you want to choose the career?').addChoices(
+      { name: 'Normal - roll, then keep or reject for trappings', value: 'normal' },
+      { name: 'Fast Random - roll once and keep', value: 'random' },
+      { name: 'Choose - pick your own career', value: 'choose' }
     )
   )
   .setContexts(InteractionContextType.Guild), 
@@ -96,8 +104,11 @@ client.on('interactionCreate', async interaction => {
       }
     }
     if (interaction.commandName === 'createcharacter') {
+      await interaction.deferReply();
       const race = interaction.options.getString('race') ?? 'random';
-      const character = createCharacter(race);
+      const careerChoice = interaction.options.getString('method') ?? 'normal'; 
+    
+      const character = await createCharacter(race, careerChoice, interaction);
 
       const keys = Object.keys(character.baseStats);
       const statsTable = characteristicsTable(character);
@@ -116,8 +127,9 @@ client.on('interactionCreate', async interaction => {
           { name: 'Fate', value: `${character.fate}` },
           { name: 'Fortune', value: `${character.fortune}` },
           { name: 'Movement', value: `${character.movement}` },
+          { name: 'Pending', value: `${character.pending}`}
         );
-      await interaction.reply({ embeds: [embed] });
+      await interaction.followUp({ embeds: [embed] });
     }
 
   

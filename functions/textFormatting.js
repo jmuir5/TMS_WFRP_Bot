@@ -1,4 +1,4 @@
- function table(headers, rows, sep = '  ') {
+export function table(headers, rows, sep = '  ') {
   const widths = headers.map((h, i) =>
     Math.max(String(h).length, ...rows.map(r => String(r[i] ?? '').length))
   );

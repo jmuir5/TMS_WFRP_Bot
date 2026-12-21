@@ -2,6 +2,8 @@ import rollDice from './rollDice.js';
 import {lookup, rollOn, rollUniqueTalents} from './tables.js';
 import {basicSkillsFromStats} from './skills.js';
 import {getTrappings} from './trappings.js';
+import { chooseCareer } from './chooseCareer.js';
+import { chooseCharacteristics } from './chooseCharacteristics.js';
 
 const speciesRollers = {
   human: createHuman,
@@ -11,7 +13,7 @@ const speciesRollers = {
   wood_elf: createWoodElf,
 };
 
-export function createCharacter(race){
+export async function createCharacter(race, careerChoice, interaction) {
   const key = race.toLowerCase();
 
   // Resolve "random" to a species name using the d100 table, so the odds match the book
@@ -23,12 +25,12 @@ export function createCharacter(race){
     throw new Error(`Unknown race: ${race}`);
   }
 
-  const character = speciesRollers[species]();
+  const character = await speciesRollers[species](careerChoice, interaction, (key==='random'));
 
   return character;
 }
 
-function createHuman() {
+async function createHuman(careerChoice, interaction, randomValue ) {
   const firstNames = ["Adhemar", "Anders", "Artur", "Beatrijs", "Clementia",
     "Detlev", "Erika", "Frauke", "Frederich", "Gerner", "Gertraud", "Haletha",
     "Heinrich", "Helga", "Henryk", "Irmina", "Jehanne", "Karl", "Kruger",
@@ -55,13 +57,11 @@ function createHuman() {
   const eyeColor = eyeColors[Math.floor(Math.random() * eyeColors.length)];
   const hairColor = hairColors[Math.floor(Math.random() * hairColors.length)];
   
-  const baseStats = { ...speciesEntry.base_stats };
-  const baseStatsRolls = {};
-  for (const stat in baseStats) {
-    const statRoll = rollDice(2, 10);
-    baseStatsRolls[stat] = statRoll.rolls;
-    baseStats[stat] += statRoll.total;
-  }
+  
+  const stats = await chooseCharacteristics(interaction, speciesEntry.base_stats);
+  if (!stats) return null;
+  const { method, baseStats, baseStatsRolls, advances  } = stats;
+
   const baseSkills = basicSkillsFromStats(baseStats);
   const skills = [...baseSkills, { name: "Language (Reikspiel)", characteristic: "Int", value: baseStats.Int+30 }];
 
@@ -74,14 +74,37 @@ function createHuman() {
   const fortune = 3
   const movement = 4
 
-  const career = rollOn('careers_human').result
+  let career; 
+  if (careerChoice === 'random') { 
+    career = rollOn('careers_human').result
+    career.extraTrappings = 2
+  }
+  else if (careerChoice === 'choose') { career = await chooseCareer(interaction, `careers_${speciesEntry.species.toLowerCase()}`), {stage: 'pickClass'} }
+  else { career = await chooseCareer(interaction, `careers_${speciesEntry.species.toLowerCase()}`) }
+  console.log(career);
   const careerClass = career.careerClass
+  const careerExtraTrappings = career.extraTrappings
 
-  const trappings = [...getTrappings(careerClass), "career First level trappings"];
+  const trappings = [...getTrappings(careerClass), "Career first level trappings"];
 
-  const pending = "Add one Advance (+5) to any five of the following Skills: Animal Care, Charm, Cool, Evaluate, " +
-  "Gossip, Haggle, Language(Bretonnian), Language (Wastelander), Leadership, Lore(Reikland), Melee (Basic), Ranged (Bow)"
+  
+  const extraTrappingsString = careerExtraTrappings ? ` Add ${career.extraTrappings} trappings from your careers 2nd level and check off that many boxes on the career advancement tracker.\n` : "";
+  const extraCharacteristicString = advances ? `Distribute ${advances} advances amongst your careers starting characteristics.\n` : ""; 
+  
+  const fateBonus = (randomValue && career.extraTrappings==2 && advances==6)
+  const fatebonusString = fateBonus ? `Your character received 1 extra fate for accepting the random species, career and characteristics.\n` : ""
 
+
+
+  const pending = extraCharacteristicString +
+    "Add one Advance (+5) to any five of the following Skills: Animal Care, Charm, Cool, Evaluate, " +
+    "Gossip, Haggle, Language(Bretonnian), Language (Wastelander), Leadership, Lore(Reikland), Melee (Basic), Ranged (Bow).\n" +
+    "Assign 8 Advances (up to 3 max per skill) among the Skills available in your Career's first level.\n" +
+    "Choose a Talent from the first level of your Career and add it to your Character Sheet.\n" +
+    "Add all the trappings from your career's first level.\n" + 
+    extraTrappingsString+
+    fatebonusString
+//here
   return {
     name: name,
     species: speciesEntry.species,
@@ -98,14 +121,14 @@ function createHuman() {
     talents: talents,
     skills: skills,
     trappings: trappings,
-    fate: fate,
+    fate: fate + fateBonus,
     fortune: fortune,
     movement: movement,
     pending: pending,
   };
 }
 
-function createHalfling(){
+async function createHalfling(careerChoice, interaction, randomValue) {
   const firstNames = ["Antinnerra (Anni)", "Augustus (Gus)",
     "Esmerelda (Esme)", "Ferdinand (Fred)", "Heironymus (Hiro)",
     "Maximilian (Max)", "Theodosius (Theo)", "Thomasina (Tina)",
@@ -132,13 +155,10 @@ function createHalfling(){
   const eyeColor = eyeColors[Math.floor(Math.random() * eyeColors.length)];
   const hairColor = hairColors[Math.floor(Math.random() * hairColors.length)];
   
-  const baseStats = { ...speciesEntry.base_stats };
-  const baseStatsRolls = {};
-  for (const stat in baseStats) {
-    const statRoll = rollDice(2, 10);
-    baseStatsRolls[stat] = statRoll.rolls;
-    baseStats[stat] += statRoll.total;
-  }
+  const stats = await chooseCharacteristics(interaction, speciesEntry.base_stats);
+  if (!stats) return null;
+  const { method, baseStats, baseStatsRolls, advances  } = stats;
+
   const baseSkills = basicSkillsFromStats(baseStats);
   const skills = [...baseSkills, { name: "Language (Reikspiel)", characteristic: "Int", value: baseStats.Int+30 }, { name: "Language (Haffennaff)", characteristic: "Int", value: baseStats.Int+30 }];
 
@@ -153,13 +173,34 @@ function createHalfling(){
   const fortune = 3
   const movement = 3
 
-  const career = rollOn('careers_halfling').result
+  let career; 
+  if (careerChoice === 'random') { 
+    career = rollOn('careers_human').result
+    career.extraTrappings = 2
+  }
+  else if (careerChoice === 'choose') { career = await chooseCareer(interaction, `careers_${speciesEntry.species.toLowerCase()}`), {stage: 'pickClass'} }
+  else { career = await chooseCareer(interaction, `careers_${speciesEntry.species.toLowerCase()}`) }
+  console.log(career);
   const careerClass = career.careerClass
+  const careerExtraTrappings = career.extraTrappings
 
-  const trappings = [...getTrappings(careerClass), "career First level trappings"];
-  
-  const pending = "Add one Advance (+5) to any five of the following Skills: Charm, Consume Alcohol, Dodge, Gamble, Haggle, Intuition," + 
-  "Lore (Reikland), Perception, Sleight of Hand, Stealth (Any), Trade (Cook)"
+  const trappings = [...getTrappings(careerClass), "Career first level trappings"];
+
+  const extraTrappingsString = careerExtraTrappings ? ` Add ${career.extraTrappings} trappings from your careers 2nd level and check off that many boxes on the career advancement tracker.\n` : "";
+  const extraCharacteristicString = advances ? `Distribute ${advances} advances amongst your careers starting characteristics.\n` : ""; 
+
+  const fateBonus = (randomValue && career.extraTrappings==2 && advances==6)
+  const fatebonusString = fateBonus ? `Your character received 1 extra fate for accepting the random species, career and characteristics.\n` : ""
+
+  const pending = extraCharacteristicString +
+    "Add one Advance (+5) to any five of the following Skills: Charm, Consume Alcohol, Dodge, Gamble, Haggle, Intuition," + 
+    "Lore (Reikland), Perception, Sleight of Hand, Stealth (Any), Trade (Cook).\n" +
+    "Assign 8 Advances (up to 3 max per skill) among the Skills available in your Career's first level.\n" +
+    "Choose a Talent from the first level of your Career and add it to your Character Sheet.\n" +
+
+    "Add all the trappings from your career's first level.\n" + 
+    extraTrappingsString+
+    fatebonusString
 
   return {
     name: name,
@@ -177,14 +218,14 @@ function createHalfling(){
     talents: talents,
     skills: skills,
     trappings: trappings,
-    fate: fate,
+    fate: fate + fateBonus,
     fortune: fortune,
     movement: movement,
     pending: pending,
   };
 }
 
-function createDwarf(){
+async function createDwarf(careerChoice, interaction, randomValue) {
   const firstNames = ["Alaeric", "Bori", "Bardlin", "Belorn", "Ergrim",
     "Fenna", "Galazil (Golden Haired)", "Gnoldok (Wise Eyes)", "Grufbad",
     "Gottri", "Gudrin", "Kargrim", "Okri (Crafter)", "Thymbrin", "Ulfar"];
@@ -212,13 +253,10 @@ function createDwarf(){
   const eyeColor = eyeColors[Math.floor(Math.random() * eyeColors.length)];
   const hairColor = hairColors[Math.floor(Math.random() * hairColors.length)];
   
-  const baseStats = { ...speciesEntry.base_stats };
-  const baseStatsRolls = {};
-  for (const stat in baseStats) {
-    const statRoll = rollDice(2, 10);
-    baseStatsRolls[stat] = statRoll.rolls;
-    baseStats[stat] += statRoll.total;
-  }
+  const stats = await chooseCharacteristics(interaction, speciesEntry.base_stats);
+  if (!stats) return null;
+  const { method, baseStats, baseStatsRolls, advances  } = stats;
+
   const baseSkills = basicSkillsFromStats(baseStats);
   const skills = [...baseSkills, 
     { name: "Language (Reikspiel)", characteristic: "Int", value: baseStats.Int+30 },
@@ -237,15 +275,37 @@ function createDwarf(){
   const fortune = 2
   const movement = 3
 
-  const career = rollOn('careers_dwarf').result
+
+  let career; 
+  if (careerChoice === 'random') { 
+    career = rollOn('careers_human').result
+    career.extraTrappings = 2
+  }
+  else if (careerChoice === 'choose') { career = await chooseCareer(interaction, `careers_${speciesEntry.species.toLowerCase()}`), {stage: 'pickClass'} }
+  else { career = await chooseCareer(interaction, `careers_${speciesEntry.species.toLowerCase()}`) }
+  console.log(career);
   const careerClass = career.careerClass
+  const careerExtraTrappings = career.extraTrappings
 
-  const trappings = [...getTrappings(careerClass), "career First level trappings"];
+  const trappings = [...getTrappings(careerClass), "Career first level trappings"];
 
-  const pending = "Add one Advance (+5) to any five of the following Skills: Consume Alcohol, Cool, Endurance, " +
-  "Entertain (Storytelling), Evaluate, Intimidate, Lore (Dwarfs), Lore (Geology), " +
-  "Lore (Metallurgy), Melee (Basic), Trade (Any One)\n"+
-  "Chose between Talent options: Read/Write OR Relentless, Resolute OR Strong-minded"
+  const extraTrappingsString = careerExtraTrappings ? ` Add ${career.extraTrappings} trappings from your careers 2nd level and check off that many boxes on the career advancement tracker.\n` : "";
+  const extraCharacteristicString = advances ? `Distribute ${advances} advances amongst your careers starting characteristics.\n` : ""; 
+
+  const fateBonus = (randomValue && career.extraTrappings==2 && advances==6)
+  const fatebonusString = fateBonus ? `Your character received 1 extra fate for accepting the random species, career and characteristics.\n` : ""
+
+  const pending = extraCharacteristicString +
+    "Add one Advance (+5) to any five of the following Skills: Consume Alcohol, Cool, Endurance, " +
+    "Entertain (Storytelling), Evaluate, Intimidate, Lore (Dwarfs), Lore (Geology), " +
+    "Lore (Metallurgy), Melee (Basic), Trade (Any One).\n"+
+    "Chose between Talent options: Read/Write OR Relentless, Resolute OR Strong-minded.\n" +
+    "Assign 8 Advances (up to 3 max per skill) among the Skills available in your Career's first level.\n" +
+    "Choose a Talent from the first level of your Career and add it to your Character Sheet.\n" +
+    "Add all the trappings from your career's first level.\n" + 
+    extraTrappingsString+
+    fatebonusString
+  
 
   return {
     name: name,
@@ -263,14 +323,14 @@ function createDwarf(){
     talents: talents,
     skills: skills,
     trappings: trappings,
-    fate: fate,
+    fate: fate + fateBonus,
     fortune: fortune,
     movement: movement,
     pending: pending,
   };
 }
 
-function createHighElf(){
+async function createHighElf(careerChoice, interaction, randomValue) {
   const firstNames = ["Aesdiaric", "Athsoranel", "Dorolmor", "Gilaniril",
     "Gythael", "Irandyl", "Linmarfin", "Milambir", "Morolric", "Toruviel"];
   const lastNames = [" Brighthand", " Echostrider", " Fallowhair", " Falconsinger",
@@ -294,13 +354,10 @@ function createHighElf(){
   const eyeColor = eyeColors[Math.floor(Math.random() * eyeColors.length)];
   const hairColor = hairColors[Math.floor(Math.random() * hairColors.length)];
   
-  const baseStats = { ...speciesEntry.base_stats };
-  const baseStatsRolls = {};
-  for (const stat in baseStats) {
-    const statRoll = rollDice(2, 10);
-    baseStatsRolls[stat] = statRoll.rolls;
-    baseStats[stat] += statRoll.total;
-  }
+  const stats = await chooseCharacteristics(interaction, speciesEntry.base_stats);
+  if (!stats) return null;
+  const { method, baseStats, baseStatsRolls, advances  } = stats;
+
   const baseSkills = basicSkillsFromStats(baseStats);
   const skills = [...baseSkills, 
     { name: "Language (Reikspiel)", characteristic: "Int", value: baseStats.Int+30 },
@@ -318,13 +375,33 @@ function createHighElf(){
   const fortune = 2
   const movement = 5
 
-  const career = rollOn('careers_elf_high').result
+  let career; 
+  if (careerChoice === 'random') { 
+    career = rollOn('careers_human').result
+    career.extraTrappings = 2
+  }
+  else if (careerChoice === 'choose') { career = await chooseCareer(interaction, `careers_${speciesEntry.species.toLowerCase()}`), {stage: 'pickClass'} }
+  else { career = await chooseCareer(interaction, `careers_${speciesEntry.species.toLowerCase()}`) }
+  console.log(career);
   const careerClass = career.careerClass
+  const careerExtraTrappings = career.extraTrappings
 
-  const trappings = [...getTrappings(careerClass), "career First level trappings"];
+  const trappings = [...getTrappings(careerClass), "Career first level trappings"];
 
-  const pending = "Add one Advance (+5) to any five of the following Skills: Cool, Entertain (Sing), Evaluate, Leadership, " +
-    "Melee (Basic), Navigation, Perception, Play (Any One), Ranged (Bow), Sail, Swim" 
+  const extraTrappingsString = careerExtraTrappings ? ` Add ${career.extraTrappings} trappings from your careers 2nd level and check off that many boxes on the career advancement tracker.\n` : "";
+  const extraCharacteristicString = advances ? `Distribute ${advances} advances amongst your careers starting characteristics.\n` : ""; 
+
+  const fateBonus = (randomValue && career.extraTrappings==2 && advances==6)
+  const fatebonusString = fateBonus ? `Your character received 1 extra fate for accepting the random species, career and characteristics.\n` : ""
+
+  const pending = extraCharacteristicString +
+    "Add one Advance (+5) to any five of the following Skills: Cool, Entertain (Sing), Evaluate, Leadership, " +
+    "Melee (Basic), Navigation, Perception, Play (Any One), Ranged (Bow), Sail, Swim.\n" +
+    "Assign 8 Advances (up to 3 max per skill) among the Skills available in your Career's first level.\n" +
+    "Choose a Talent from the first level of your Career and add it to your Character Sheet.\n" +
+    "Add all the trappings from your career's first level.\n" + 
+    extraTrappingsString+
+    fatebonusString
 
   return {
     name: name,
@@ -342,14 +419,14 @@ function createHighElf(){
     talents: talents,
     skills: skills,
     trappings: trappings,
-    fate: fate,
+    fate: fate + fateBonus,
     fortune: fortune,
     movement: movement,
     pending: pending,
   };
 }
 
-function createWoodElf(){
+async function createWoodElf(careerChoice, interaction, randomValue) {
   const firstNames = ["Aesilanan", "Aesinal", "Dornilstra", "Farsorhan",
     "Gynferth", "Imilanhu", "Linthin", "Malmarstra", "Malriel", "Ullifinarha"];
   const lastNames = ["Barkdweller", "Boughshaker", "Birdcaller",
@@ -374,13 +451,10 @@ function createWoodElf(){
   const eyeColor = eyeColors[Math.floor(Math.random() * eyeColors.length)];
   const hairColor = hairColors[Math.floor(Math.random() * hairColors.length)];
   
-  const baseStats = { ...speciesEntry.base_stats };
-  const baseStatsRolls = {};
-  for (const stat in baseStats) {
-    const statRoll = rollDice(2, 10);
-    baseStatsRolls[stat] = statRoll.rolls;
-    baseStats[stat] += statRoll.total;
-  }
+  const stats = await chooseCharacteristics(interaction, speciesEntry.base_stats);
+  if (!stats) return null;
+  const { method, baseStats, baseStatsRolls, advances  } = stats;
+
   const baseSkills = basicSkillsFromStats(baseStats);
   const skills = [...baseSkills, 
     { name: "Language (Reikspiel)", characteristic: "Int", value: baseStats.Int+30 },
@@ -398,15 +472,35 @@ function createWoodElf(){
   const fortune = 2
   const movement = 5
 
-  const career = rollOn('careers_elf_wood').result
+  let career; 
+  if (careerChoice === 'random') { 
+    career = rollOn('careers_human').result
+    career.extraTrappings = 2
+  }
+  else if (careerChoice === 'choose') { career = await chooseCareer(interaction, `careers_${speciesEntry.species.toLowerCase()}`), {stage: 'pickClass'} }
+  else { career = await chooseCareer(interaction, `careers_${speciesEntry.species.toLowerCase()}`) }
+  console.log(career);
   const careerClass = career.careerClass
+  const careerExtraTrappings = career.extraTrappings
 
-  const trappings = [...getTrappings(careerClass), "career First level trappings"];
+  const trappings = [...getTrappings(careerClass), "Career first level trappings"];
 
-  const pending = "Add one Advance (+5) to any five of the following Skills: Athletics, Climb, Endurance, Entertain (Sing), " +
+  const extraTrappingsString = careerExtraTrappings ? ` Add ${career.extraTrappings} trappings from your careers 2nd level and check off that many boxes on the career advancement tracker.\n` : "";
+  const extraCharacteristicString = advances ? `Distribute ${advances} advances amongst your careers starting characteristics.\n` : ""; 
+
+  const fateBonus = (randomValue && career.extraTrappings==2 && advances==6)
+  const fatebonusString = fateBonus ? `Your character received 1 extra fate for accepting the random species, career and characteristics.\n` : ""
+
+  const pending = extraCharacteristicString +
+    "Add one Advance (+5) to any five of the following Skills: Athletics, Climb, Endurance, Entertain (Sing), " +
     "Intimidate, Melee (Basic), Outdoor Survival, Perception, Ranged (Bow), " +
     "Stealth (Rural), Track.\n" +
-    "Choose between Talent options: Hardy or Second Sight, Read/Write or Very Resilient"
+    "Choose between Talent options: Hardy or Second Sight, Read/Write or Very Resilien.\n" +
+    "Assign 8 Advances (up to 3 max per skill) among the Skills available in your Career's first level.\n" +
+    "Choose a Talent from the first level of your Career and add it to your Character Sheet.\n" +
+    "Add all the trappings from your career's first level.\n" + 
+    extraTrappingsString+
+    fatebonusString
 
   return {
     name: name,
@@ -424,7 +518,7 @@ function createWoodElf(){
     talents: talents,
     skills: skills,
     trappings: trappings,
-    fate: fate,
+    fate: fate + fateBonus,
     fortune: fortune,
     movement: movement,
     pending: pending,
