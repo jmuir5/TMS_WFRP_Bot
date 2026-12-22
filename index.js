@@ -46,10 +46,17 @@ const commands = [
     )
   )
   .addStringOption(option =>
-    option.setName('method').setDescription('How do you want to choose the career?').addChoices(
+    option.setName('career_method').setDescription('How do you want to choose the career?').addChoices(
       { name: 'Normal - roll, then keep or reject for trappings', value: 'normal' },
       { name: 'Fast Random - roll once and keep', value: 'random' },
       { name: 'Choose - pick your own career', value: 'choose' }
+    )
+  )
+  .addStringOption(option =>
+    option.setName('characteristic_method').setDescription('How do you want to choose the characteristics?').addChoices(
+      { name: 'Normal - roll, then rearrange or re-roll for different charactaristic bonuses', value: 'normal' },
+      { name: 'Fast Random - roll once and keep', value: 'random' },
+      { name: 'Choose - point buy', value: 'choose' }
     )
   )
   .setContexts(InteractionContextType.Guild), 
@@ -58,10 +65,9 @@ const commands = [
 // Register commands to your test server (updates instantly)
 const rest = new REST().setToken(process.env.DISCORD_TOKEN);
 await rest.put(
-  Routes.applicationGuildCommands(process.env.CLIENT_ID, process.env.GUILD_ID),
+  Routes.applicationCommands(process.env.CLIENT_ID, ),
   { body: commands },
 );
-
 const client = new Client({ intents: [GatewayIntentBits.Guilds,GatewayIntentBits.GuildVoiceStates] });
 //console.log(generateDependencyReport());
 client.once('clientReady', c => console.log(`Logged in as ${c.user.tag}`));
@@ -106,9 +112,11 @@ client.on('interactionCreate', async interaction => {
     if (interaction.commandName === 'createcharacter') {
       await interaction.deferReply();
       const race = interaction.options.getString('race') ?? 'random';
-      const careerChoice = interaction.options.getString('method') ?? 'normal'; 
+      const careerChoice = interaction.options.getString('career_method') ?? 'normal'; 
+      const characteristicChoice = interaction.options.getString('characteristic_method') ?? 'normal'; 
     
-      const character = await createCharacter(race, careerChoice, interaction);
+      const character = await createCharacter(race, careerChoice, characteristicChoice, interaction);
+      console.log(character)
 
       const keys = Object.keys(character.baseStats);
       const statsTable = characteristicsTable(character);

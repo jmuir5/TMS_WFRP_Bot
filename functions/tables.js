@@ -39,6 +39,15 @@ export function rollOn(name) {
   const roll = Math.floor(Math.random() * dieSize) + 1;
   return { roll, result: lookup(name, roll) };
 }
+export const toKey = name => name.trim().toLowerCase().replace(/\s+/g, '_');   // 'High Elf' -> 'high_elf'
+
+export function getSpeciesEntry(name) {
+  const entry = listResults('species').find(
+    e => toKey(e.species) === toKey(name)
+  );
+  if (!entry) throw new Error(`Unknown species: ${name}`);
+  return structuredClone(entry);
+}
 
 export function rollUniqueTalents(count, exclude = []) {
   const picked = new Set(exclude);

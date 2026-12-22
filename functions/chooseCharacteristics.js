@@ -23,10 +23,12 @@ function permute(entries, wanted) {
   return out;
 }
 
-export async function chooseCharacteristics(interaction, speciesMods) {
+export async function chooseCharacteristics(interaction, speciesMods, startMode) {
   const keys = Object.keys(speciesMods);                       // WS, BS, S, T, I, Agi, Dex, Int, WP, Fel
   const rollTen = () => keys.map(() => ({ rolls: rollDice(2, 10).rolls }));
-  const state = { stage: 'rolled', method: 'A', mode: 'rolled', scores: rollTen() };
+  const state = startMode === 'choose'
+    ? { stage: 'review', method: 'C', mode: 'points', scores: keys.map(() => ({ rolls: [10] })) }
+    : { stage: 'rolled', method: 'A', mode: 'rolled', scores: rollTen() };
 
   const row = (...buttons) => new ActionRowBuilder().addComponents(
     buttons.map(([id, text, style = ButtonStyle.Secondary]) =>
@@ -108,13 +110,17 @@ export async function chooseCharacteristics(interaction, speciesMods) {
     return submit.update(render());
   }
 
-  async function finish(i) {      // i is always a button click here, so update() is valid
-    state.result = {
+  function buildResult() {
+    return {
       method: state.method,
       baseStats: Object.fromEntries(keys.map((k, idx) => [k, val(state.scores[idx]) + speciesMods[k]])),
       baseStatsRolls: Object.fromEntries(keys.map((k, idx) => [k, state.scores[idx].rolls])),
       advances: ADVANCES[state.method],
     };
+  }
+
+  async function finish(i) {      // i is always a button click here, so update() is valid
+    state.result = buildResult();
     await i.update({
       content: `**Characteristics set** (method ${state.method}, ${advText(state.result.advances)})\n${sheet()}`,
       components: [],
@@ -123,6 +129,7 @@ export async function chooseCharacteristics(interaction, speciesMods) {
   }
 
   // followUp, not editReply: the career picker's final message is already in the reply slot
+  if(startMode == "random") return buildResult()
   const message = await interaction.followUp(render());
   const collector = message.createMessageComponentCollector({
     filter: i => i.user.id === interaction.user.id,
